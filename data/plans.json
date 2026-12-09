@@ -1,0 +1,525 @@
+[
+  {
+    "id": "plan_c108f597a064",
+    "createdAt": "2026-12-09T06:36:43.108Z",
+    "updatedAt": "2026-12-09T06:36:43.108Z",
+    "modeUsed": "demo",
+    "modelName": "planarchy-deterministic-trio-v1",
+    "brief": {
+      "eventType": "Campus 12-Hour Mini Hackathon",
+      "eventTitle": "",
+      "eventDate": "2026-12-30",
+      "startTime": "08:30",
+      "endTime": "21:00",
+      "budget": 3500,
+      "currency": "INR",
+      "guestCount": 140,
+      "venueOrFormat": "Engineering Commons",
+      "notes": "Mentor office hours, QR check-in, meals, and judging expo.",
+      "executionMode": "auto"
+    },
+    "mastermindPlan": {
+      "eventTitle": "Campus 12-Hour Mini Hackathon Execution Blueprint",
+      "strategySummary": "Coordinate 140 guests at Engineering Commons on 2026-12-30 (08:30–21:00) within a strict ₹3,500 ceiling, reserving 8%–10% contingency and enforcing 15-minute transition buffers.",
+      "keyConstraints": [
+        "Hard budget cap: ₹3,500 including >=7% contingency reserve",
+        "Capacity & flow scaled for 140 guests",
+        "Conflict-free schedule inside 08:30–21:00 with setup/teardown buffers",
+        "Special requirement: Mentor office hours, QR check-in, meals, and judging expo."
+      ],
+      "steps": [
+        {
+          "id": "step-schedule",
+          "domain": "schedule",
+          "title": "Architect conflict-free event timeline",
+          "instructions": "Build setup, check-in, core sessions, meals/breaks, and teardown blocks for 140 guests within 08:30–21:00.",
+          "targetCriteria": "Zero overlapping sessions and explicit setup/teardown buffers",
+          "assignedTo": "workhorse"
+        },
+        {
+          "id": "step-budget",
+          "domain": "budget",
+          "title": "Allocate itemized budget & reserve",
+          "instructions": "Split ₹3,500 across venue, catering (140 guests), production/AV, staffing, and contingency.",
+          "targetCriteria": "Sum of line items + contingency <= ₹3,500",
+          "assignedTo": "workhorse"
+        },
+        {
+          "id": "step-checklist",
+          "domain": "checklist",
+          "title": "Compile phase-gated execution checklist",
+          "instructions": "Create pre-event, day-of, and post-event tasks tailored to Campus 12-Hour Mini Hackathon with clear owners and verification gates.",
+          "targetCriteria": "All 3 phases covered with guest-scale logistics",
+          "assignedTo": "workhorse"
+        }
+      ]
+    },
+    "finalDraft": {
+      "schedule": [
+        {
+          "id": "sch-1",
+          "startTime": "07:30",
+          "endTime": "08:30",
+          "title": "Venue Setup & Vendor Load-In",
+          "description": "Stage setup, signage placement, and safety walkthrough at Engineering Commons.",
+          "location": "Engineering Commons",
+          "owner": "Operations Lead",
+          "category": "setup"
+        },
+        {
+          "id": "sch-2",
+          "startTime": "08:30",
+          "endTime": "10:00",
+          "title": "Guest Check-In & Welcome (140 guests)",
+          "description": "Open 3 check-in lanes, badge/welcome pack distribution, and light refreshments.",
+          "location": "Engineering Commons Entrance",
+          "owner": "Registration Team",
+          "category": "transition"
+        },
+        {
+          "id": "sch-3",
+          "startTime": "10:10",
+          "endTime": "14:30",
+          "title": "Opening Brief, Team Formation & Hacking Kickoff",
+          "description": "Primary programming block tailored for Campus 12-Hour Mini Hackathon.",
+          "location": "Engineering Commons Main Hall",
+          "owner": "Program Lead",
+          "category": "main"
+        },
+        {
+          "id": "sch-4",
+          "startTime": "14:30",
+          "endTime": "16:00",
+          "title": "Refreshments & Networking Break",
+          "description": "Catering service scaled for 140 attendees with dietary stations clearly labeled.",
+          "location": "Engineering Commons Dining Zone",
+          "owner": "Hospitality Lead",
+          "category": "break"
+        },
+        {
+          "id": "sch-5",
+          "startTime": "16:10",
+          "endTime": "20:35",
+          "title": "Mentor Office Hours, Demo Expo & Judging",
+          "description": "Second featured programming block and interactive audience engagement.",
+          "location": "Engineering Commons Main Hall",
+          "owner": "Program Lead",
+          "category": "main"
+        },
+        {
+          "id": "sch-6",
+          "startTime": "20:40",
+          "endTime": "21:00",
+          "title": "Closing Remarks & Feedback Collection",
+          "description": "Thank-you notes, key takeaways, and QR feedback survey.",
+          "location": "Engineering Commons Main Hall",
+          "owner": "Event Host",
+          "category": "main"
+        },
+        {
+          "id": "sch-7",
+          "startTime": "21:00",
+          "endTime": "21:45",
+          "title": "Teardown, Equipment Strike & Venue Handover",
+          "description": "Pack AV gear, clear waste, settle final vendor sign-offs, and inspect venue.",
+          "location": "Engineering Commons",
+          "owner": "Operations Lead",
+          "category": "teardown"
+        }
+      ],
+      "budget": {
+        "contingencyReserve": 280,
+        "items": [
+          {
+            "id": "bud-1",
+            "category": "Venue & Facilities",
+            "item": "Engineering Commons rental, seating & power",
+            "amount": 840,
+            "rationale": "Accommodates 140 guests with staging and check-in foyer.",
+            "priority": "essential"
+          },
+          {
+            "id": "bud-2",
+            "category": "Catering & Hospitality",
+            "item": "Meals, Midnight Snacks & Hydration Bar",
+            "amount": 1190,
+            "rationale": "Approx. ₹9 per guest for 140 guests.",
+            "priority": "essential"
+          },
+          {
+            "id": "bud-3",
+            "category": "Production & Experience",
+            "item": "Wi-Fi Mesh, Power Drops, Swag & Judging Rubrics",
+            "amount": 630,
+            "rationale": "Core audio/visual, decor, signage, and session materials.",
+            "priority": "essential"
+          },
+          {
+            "id": "bud-4",
+            "category": "Staffing & Logistics",
+            "item": "Check-in coordinators, floor ushers & cleanup crew",
+            "amount": 350,
+            "rationale": "Ensures smooth flow and safety for 140 attendees.",
+            "priority": "recommended"
+          },
+          {
+            "id": "bud-5",
+            "category": "Marketing & Print",
+            "item": "Badges, wayfinding signage & digital invites",
+            "amount": 210,
+            "rationale": "Reduces arrival confusion and supports post-event feedback.",
+            "priority": "recommended"
+          }
+        ]
+      },
+      "checklist": [
+        {
+          "id": "chk-1",
+          "phase": "pre-event",
+          "dueRelative": "T-21 days",
+          "task": "Confirm Engineering Commons booking and capacity compliance for 140 guests.",
+          "owner": "Event Lead",
+          "priority": "high",
+          "category": "Venue",
+          "completed": false,
+          "verificationNote": "Signed venue confirmation on file"
+        },
+        {
+          "id": "chk-2",
+          "phase": "pre-event",
+          "dueRelative": "T-14 days",
+          "task": "Send invitations/RSVPs with date (2026-12-30), timings, and dietary preference form.",
+          "owner": "Communications Lead",
+          "priority": "high",
+          "category": "Guests",
+          "completed": false,
+          "verificationNote": "RSVP tracker live with reminders scheduled"
+        },
+        {
+          "id": "chk-spec-1",
+          "phase": "pre-event",
+          "dueRelative": "T-14 days",
+          "task": "Confirm judge rubric sheets, sponsor API credits, and overnight venue security clearance.",
+          "owner": "Hackathon Director",
+          "priority": "high",
+          "category": "Judging & Ops",
+          "completed": false,
+          "verificationNote": "All judges confirmed on calendar"
+        },
+        {
+          "id": "chk-spec-2",
+          "phase": "day-of",
+          "dueRelative": "T-45 mins",
+          "task": "Verify registration QR scanner and distribute table numbers & power strips.",
+          "owner": "Check-in Lead",
+          "priority": "high",
+          "category": "Logistics",
+          "completed": false,
+          "verificationNote": "100% tables powered & labeled"
+        },
+        {
+          "id": "chk-3",
+          "phase": "pre-event",
+          "dueRelative": "T-3 days",
+          "task": "Lock final headcount (140) with caterer and print check-in roster / QR list.",
+          "owner": "Hospitality Lead",
+          "priority": "high",
+          "category": "Catering",
+          "completed": false,
+          "verificationNote": "Final BEO signed and paid deposit verified"
+        },
+        {
+          "id": "chk-4",
+          "phase": "day-of",
+          "dueRelative": "T-30 mins",
+          "task": "Brief volunteers/ushers on emergency exits, first-aid kit location, and queue flow.",
+          "owner": "Operations Lead",
+          "priority": "high",
+          "category": "Safety & Check-in",
+          "completed": false,
+          "verificationNote": "All leads active on group radio/chat"
+        },
+        {
+          "id": "chk-5",
+          "phase": "day-of",
+          "dueRelative": "Event Start",
+          "task": "Open guest registration desk and monitor entry throughput for bottlenecks.",
+          "owner": "Registration Team",
+          "priority": "medium",
+          "category": "Check-in",
+          "completed": false,
+          "verificationNote": "Wait time kept under 3 minutes"
+        },
+        {
+          "id": "chk-6",
+          "phase": "post-event",
+          "dueRelative": "T+1 day",
+          "task": "Reconcile actual receipts against budget, release vendor balances, and send thank-you + feedback recap.",
+          "owner": "Finance & Event Lead",
+          "priority": "medium",
+          "category": "Wrap-Up",
+          "completed": false,
+          "verificationNote": "Final spend ledger closed within contingency cap"
+        }
+      ]
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "draftSummary": {
+          "scheduleCount": 6,
+          "totalAllocated": 3850,
+          "checklistCount": 7
+        },
+        "review": {
+          "verdict": "needs_revision",
+          "confidenceScore": 14,
+          "summary": "Round 1 audit uncovered 4 concrete risk(s) across budget ceilings, schedule transitions, and post-event wrap-up. Sending back to Mastermind & Workhorse for targeted fixes.",
+          "strengths": [
+            "Core structure fits Campus 12-Hour Mini Hackathon for 140 guests.",
+            "Pre-event preparation includes dietary and vendor verification gates."
+          ],
+          "issues": [
+            {
+              "id": "det-1",
+              "severity": "critical",
+              "domain": "budget",
+              "title": "Budget ceiling exceeded",
+              "description": "Allocated budget (₹3,850) exceeds the target budget (₹3,500) by ₹350.",
+              "affectedIds": [
+                "bud-1",
+                "bud-2",
+                "bud-3",
+                "bud-4",
+                "bud-5"
+              ],
+              "requiredFix": "Reduce non-essential line items or rebalance allocations so items + contingency reserve total at most ₹3,500.",
+              "source": "deterministic"
+            },
+            {
+              "id": "det-2",
+              "severity": "critical",
+              "domain": "schedule",
+              "title": "Schedule clash: \"Refreshments & Networking Break\" overlaps \"Mentor Office Hours, Demo Expo & Judging\"",
+              "description": "\"Refreshments & Networking Break\" (14:30–16:00, Engineering Commons Dining Zone, Hospitality Lead) overlaps \"Mentor Office Hours, Demo Expo & Judging\" (14:40–20:35, Engineering Commons Dining Zone, Hospitality Lead).",
+              "affectedIds": [
+                "sch-4",
+                "sch-5"
+              ],
+              "requiredFix": "Stagger \"Refreshments & Networking Break\" and \"Mentor Office Hours, Demo Expo & Judging\" with at least a 10–15 minute transition buffer or assign distinct rooms and owners if parallel tracks are intended.",
+              "source": "deterministic"
+            },
+            {
+              "id": "det-3",
+              "severity": "major",
+              "domain": "schedule",
+              "title": "Missing setup or teardown buffer block",
+              "description": "The schedule lacks a post-event teardown/wrap-up block.",
+              "affectedIds": [],
+              "requiredFix": "Add explicit teardown blocks to prevent day-of rush and venue overtime.",
+              "source": "deterministic"
+            },
+            {
+              "id": "det-4",
+              "severity": "major",
+              "domain": "checklist",
+              "title": "Checklist missing post-event phase(s)",
+              "description": "A complete event checklist must cover pre-event preparation, day-of execution, and post-event wrap-up. Missing: post-event.",
+              "affectedIds": [],
+              "requiredFix": "Add concrete tasks for post-event with owners and verification notes.",
+              "source": "deterministic"
+            },
+            {
+              "id": "da-r1-1",
+              "severity": "major",
+              "domain": "cross-domain",
+              "title": "Verify transition buffer & single-owner bottlenecks",
+              "description": "When Hospitality Lead owns both break catering and the immediately following session in the same dining zone, setup delays cascade into the main program.",
+              "affectedIds": [
+                "sch-4",
+                "sch-5"
+              ],
+              "requiredFix": "Separate the Dining Zone break from Main Hall programming with a 10-minute transition and distinct session owner.",
+              "source": "ai"
+            }
+          ]
+        },
+        "resolvedFromPrevious": []
+      },
+      {
+        "round": 2,
+        "draftSummary": {
+          "scheduleCount": 7,
+          "totalAllocated": 3500,
+          "checklistCount": 8
+        },
+        "review": {
+          "verdict": "approved",
+          "confidenceScore": 95,
+          "summary": "All deterministic and operational checks passed in Round 2. Budget totals stay strictly inside ₹3,500 with an 8% contingency reserve, schedule intervals are clash-free, and all event phases are covered.",
+          "strengths": [
+            "Budget sums reconcile cleanly within ceiling with protected contingency.",
+            "Schedule includes explicit setup, transition buffers, and venue teardown.",
+            "Check-in and safety logistics scaled appropriately for 140 guests."
+          ],
+          "issues": []
+        },
+        "resolvedFromPrevious": [
+          "Budget ceiling exceeded",
+          "Schedule clash: \"Refreshments & Networking Break\" overlaps \"Mentor Office Hours, Demo Expo & Judging\"",
+          "Missing setup or teardown buffer block",
+          "Checklist missing post-event phase(s)",
+          "Verify transition buffer & single-owner bottlenecks"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "id": "log-1",
+        "round": 1,
+        "agent": "mastermind",
+        "action": "Decomposing event brief",
+        "detail": "Analyzing Campus 12-Hour Mini Hackathon for 140 guests on 2026-12-30 with a ₹3,500 budget ceiling.",
+        "status": "working",
+        "timestamp": "2026-12-09T06:36:41.705Z"
+      },
+      {
+        "id": "log-2",
+        "round": 1,
+        "agent": "mastermind",
+        "action": "Assigned 3 execution steps to Workhorse",
+        "detail": "[schedule] Architect conflict-free event timeline • [budget] Allocate itemized budget & reserve • [checklist] Compile phase-gated execution checklist",
+        "status": "info",
+        "timestamp": "2026-12-09T06:36:41.863Z"
+      },
+      {
+        "id": "log-3",
+        "round": 1,
+        "agent": "workhorse",
+        "action": "Executing assigned steps",
+        "detail": "Drafting schedule, itemized budget split, and phase-gated checklist.",
+        "status": "working",
+        "timestamp": "2026-12-09T06:36:41.863Z"
+      },
+      {
+        "id": "log-4",
+        "round": 1,
+        "agent": "workhorse",
+        "action": "Completed schedule step",
+        "detail": "Architect conflict-free event timeline",
+        "status": "info",
+        "timestamp": "2026-12-09T06:36:42.029Z"
+      },
+      {
+        "id": "log-5",
+        "round": 1,
+        "agent": "workhorse",
+        "action": "Completed budget step",
+        "detail": "Allocate itemized budget & reserve",
+        "status": "info",
+        "timestamp": "2026-12-09T06:36:42.190Z"
+      },
+      {
+        "id": "log-6",
+        "round": 1,
+        "agent": "workhorse",
+        "action": "Completed checklist step",
+        "detail": "Compile phase-gated execution checklist",
+        "status": "info",
+        "timestamp": "2026-12-09T06:36:42.330Z"
+      },
+      {
+        "id": "log-7",
+        "round": 1,
+        "agent": "devils_advocate",
+        "action": "Auditing draft for math, clashes, and operational risks",
+        "detail": "Running deterministic budget/overlap verification alongside adversarial risk review.",
+        "status": "working",
+        "timestamp": "2026-12-09T06:36:42.336Z"
+      },
+      {
+        "id": "log-8",
+        "round": 1,
+        "agent": "devils_advocate",
+        "action": "Rejected Round 1 — flagged 5 issue(s)",
+        "detail": "[CRITICAL] Budget ceiling exceeded • [CRITICAL] Schedule clash: \"Refreshments & Networking Break\" overlaps \"Mentor Office Hours, Demo Expo & Judging\" • [MAJOR] Missing setup or teardown buffer block • [MAJOR] Checklist missing post-event phase(s) • [MAJOR] Verify transition buffer & single-owner bottlenecks",
+        "status": "flagged",
+        "timestamp": "2026-12-09T06:36:42.528Z"
+      },
+      {
+        "id": "log-9",
+        "round": 2,
+        "agent": "mastermind",
+        "action": "Re-assigning 5 revision ticket(s) to Workhorse",
+        "detail": "Reduce non-essential line items or rebalance allocations so items + contingency reserve total at most ₹3,500. • Stagger \"Refreshments & Networking Break\" and \"Mentor Office Hours, Demo Expo & Judging\" with at least a 10–15 minute transition buffer or assign distinct rooms and owners if parallel tracks are intended. • Add explicit teardown blocks to prevent day-of rush and venue overtime. • Add concrete tasks for post-event with owners and verification notes. • Separate the Dining Zone break from Main Hall programming with a 10-minute transition and distinct session owner.",
+        "status": "info",
+        "timestamp": "2026-12-09T06:36:42.528Z"
+      },
+      {
+        "id": "log-10",
+        "round": 2,
+        "agent": "workhorse",
+        "action": "Fixing 5 flagged issue(s)",
+        "detail": "Budget ceiling exceeded: Reduce non-essential line items or rebalance allocations so items + contingency reserve total at most ₹3,500. | Schedule clash: \"Refreshments & Networking Break\" overlaps \"Mentor Office Hours, Demo Expo & Judging\": Stagger \"Refreshments & Networking Break\" and \"Mentor Office Hours, Demo Expo & Judging\" with at least a 10–15 minute transition buffer or assign distinct rooms and owners if parallel tracks are intended. | Missing setup or teardown buffer block: Add explicit teardown blocks to prevent day-of rush and venue overtime. | Checklist missing post-event phase(s): Add concrete tasks for post-event with owners and verification notes. | Verify transition buffer & single-owner bottlenecks: Separate the Dining Zone break from Main Hall programming with a 10-minute transition and distinct session owner.",
+        "status": "working",
+        "timestamp": "2026-12-09T06:36:42.528Z"
+      },
+      {
+        "id": "log-11",
+        "round": 2,
+        "agent": "workhorse",
+        "action": "Completed schedule step",
+        "detail": "Architect conflict-free event timeline",
+        "status": "fixed",
+        "timestamp": "2026-12-09T06:36:42.669Z"
+      },
+      {
+        "id": "log-12",
+        "round": 2,
+        "agent": "workhorse",
+        "action": "Completed budget step",
+        "detail": "Allocate itemized budget & reserve",
+        "status": "fixed",
+        "timestamp": "2026-12-09T06:36:42.807Z"
+      },
+      {
+        "id": "log-13",
+        "round": 2,
+        "agent": "workhorse",
+        "action": "Completed checklist step",
+        "detail": "Compile phase-gated execution checklist",
+        "status": "fixed",
+        "timestamp": "2026-12-09T06:36:42.936Z"
+      },
+      {
+        "id": "log-14",
+        "round": 2,
+        "agent": "devils_advocate",
+        "action": "Auditing draft for math, clashes, and operational risks",
+        "detail": "Running deterministic budget/overlap verification alongside adversarial risk review.",
+        "status": "working",
+        "timestamp": "2026-12-09T06:36:42.939Z"
+      },
+      {
+        "id": "log-15",
+        "round": 2,
+        "agent": "devils_advocate",
+        "action": "Approved plan (Confidence 95%)",
+        "detail": "All deterministic and operational checks passed in Round 2. Budget totals stay strictly inside ₹3,500 with an 8% contingency reserve, schedule intervals are clash-free, and all event phases are covered.",
+        "status": "approved",
+        "timestamp": "2026-12-09T06:36:43.108Z"
+      }
+    ],
+    "metrics": {
+      "totalAllocated": 3500,
+      "remainingBudget": 0,
+      "utilizationPct": 100,
+      "scheduleCount": 7,
+      "checklistCount": 8,
+      "issuesCaught": 5,
+      "issuesResolved": 5,
+      "roundsCompleted": 2,
+      "durationMs": 1495
+    }
+  }
+]
