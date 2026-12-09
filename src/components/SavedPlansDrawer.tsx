@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FolderClock, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/lib/schemas/event-plan";
-import { type PlanSummary } from "@/lib/storage/plan-store";
+import { type PlanSummary } from "@/lib/storage/plan-summary";
 
 export interface SavedPlansDrawerProps {
   plans: PlanSummary[];
