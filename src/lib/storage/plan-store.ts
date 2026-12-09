@@ -3,22 +3,14 @@ import os from "node:os";
 import path from "node:path";
 import { type SavedEventPlan } from "@/lib/schemas/event-plan";
 import { isValidPlanId } from "@/lib/security/sanitize";
+import {
+  type PlanSummary,
+  toPlanSummary,
+} from "@/lib/storage/plan-summary";
 
 const MAX_STORED_PLANS = 50;
 
-export interface PlanSummary {
-  id: string;
-  title: string;
-  eventType: string;
-  eventDate: string;
-  budget: number;
-  currency: SavedEventPlan["brief"]["currency"];
-  guestCount: number;
-  modeUsed: "gemini" | "demo";
-  roundsCompleted: number;
-  issuesResolved: number;
-  createdAt: string;
-}
+export type { PlanSummary };
 
 export class FilePlanStore {
   private readonly customDir?: string;
@@ -104,19 +96,7 @@ export class FilePlanStore {
 
   async listSummaries(limit = 20): Promise<PlanSummary[]> {
     const plans = await this.readAllUnsafe();
-    return plans.slice(0, limit).map((p) => ({
-      id: p.id,
-      title: p.mastermindPlan.eventTitle,
-      eventType: p.brief.eventType,
-      eventDate: p.brief.eventDate,
-      budget: p.brief.budget,
-      currency: p.brief.currency,
-      guestCount: p.brief.guestCount,
-      modeUsed: p.modeUsed,
-      roundsCompleted: p.metrics.roundsCompleted,
-      issuesResolved: p.metrics.issuesResolved,
-      createdAt: p.createdAt,
-    }));
+    return plans.slice(0, limit).map(toPlanSummary);
   }
 
   async toggleChecklistItem(
