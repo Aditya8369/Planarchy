@@ -5,6 +5,10 @@ import { useState } from "react";
 import { ArrowLeft, Layers } from "lucide-react";
 import { AgentTrioBoard } from "@/components/AgentTrioBoard";
 import { PlanDeliverables } from "@/components/PlanDeliverables";
+import {
+  applyChecklistToggle,
+  toggleChecklistRemote,
+} from "@/lib/client/plan-api";
 import { type SavedEventPlan } from "@/lib/schemas/event-plan";
 
 export interface SharedPlanViewerProps {
@@ -15,25 +19,8 @@ export function SharedPlanViewer({ initialPlan }: SharedPlanViewerProps) {
   const [plan, setPlan] = useState<SavedEventPlan>(initialPlan);
 
   const handleToggleChecklist = async (itemId: string, completed: boolean) => {
-    setPlan((prev) => ({
-      ...prev,
-      finalDraft: {
-        ...prev.finalDraft,
-        checklist: prev.finalDraft.checklist.map((item) =>
-          item.id === itemId ? { ...item, completed } : item
-        ),
-      },
-    }));
-
-    try {
-      await fetch(`/api/plans/${plan.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId, completed }),
-      });
-    } catch {
-      // Shared token links remain interactive client-side even if server store is ephemeral
-    }
+    setPlan((prev) => applyChecklistToggle(prev, itemId, completed));
+    await toggleChecklistRemote(plan.id, itemId, completed);
   };
 
   return (
