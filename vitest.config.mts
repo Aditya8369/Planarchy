@@ -16,8 +16,9 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     pool: "threads",
     fileParallelism: false,
+    isolate: false,
+    maxWorkers: 1,
     testTimeout: 20_000,
     hookTimeout: 20_000,
   },
 });
-
