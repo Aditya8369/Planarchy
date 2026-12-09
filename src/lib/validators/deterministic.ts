@@ -17,6 +17,12 @@ export interface BudgetSummary {
   isOverBudget: boolean;
 }
 
+const MIN_CONTINGENCY_RATIO = 0.05;
+const LOW_UTILIZATION_THRESHOLD_PCT = 70;
+const GUEST_CHECKIN_THRESHOLD = 100;
+const SCHEDULE_WINDOW_BUFFER_MIN = 30;
+
+/** Computes exact budget allocation totals and utilization percentage. */
 export function computeBudgetSummary(
   draft: EventPlanDraft,
   totalBudget: number
@@ -41,65 +47,72 @@ export function computeBudgetSummary(
   };
 }
 
+/** Returns schedule blocks sorted chronologically by start then end time. */
 export function sortScheduleItems(items: ScheduleItem[]): ScheduleItem[] {
   return [...items].sort((a, b) => {
     const diff = timeToMinutes(a.startTime) - timeToMinutes(b.startTime);
-    if (diff !== 0) return diff;
-    return timeToMinutes(a.endTime) - timeToMinutes(b.endTime);
+    return diff !== 0 ? diff : timeToMinutes(a.endTime) - timeToMinutes(b.endTime);
   });
 }
 
-export function runDeterministicAudit(
+function auditBudget(
   draft: EventPlanDraft,
-  brief: EventBriefInput
+  brief: EventBriefInput,
+  nextId: () => string
 ): AuditIssue[] {
   const issues: AuditIssue[] = [];
-  let issueIndex = 1;
-  const nextId = () => `det-${issueIndex++}`;
+  const summary = computeBudgetSummary(draft, brief.budget);
 
-  // 1. Budget reconciliation
-  const budgetSummary = computeBudgetSummary(draft, brief.budget);
-  if (budgetSummary.isOverBudget) {
-    const overage = budgetSummary.totalAllocated - brief.budget;
+  if (summary.isOverBudget) {
+    const overage = summary.totalAllocated - brief.budget;
     issues.push({
       id: nextId(),
       severity: "critical",
       domain: "budget",
       title: "Budget ceiling exceeded",
-      description: `Allocated budget (${formatCurrency(budgetSummary.totalAllocated, brief.currency)}) exceeds the target budget (${formatCurrency(brief.budget, brief.currency)}) by ${formatCurrency(overage, brief.currency)}.`,
+      description: `Allocated budget (${formatCurrency(summary.totalAllocated, brief.currency)}) exceeds the target budget (${formatCurrency(brief.budget, brief.currency)}) by ${formatCurrency(overage, brief.currency)}.`,
       affectedIds: draft.budget.items.map((i) => i.id),
       requiredFix: `Reduce non-essential line items or rebalance allocations so items + contingency reserve total at most ${formatCurrency(brief.budget, brief.currency)}.`,
       source: "deterministic",
     });
   }
 
-  if (budgetSummary.contingencyReserve < brief.budget * 0.05) {
+  if (summary.contingencyReserve < brief.budget * MIN_CONTINGENCY_RATIO) {
     issues.push({
       id: nextId(),
       severity: "major",
       domain: "budget",
       title: "Insufficient contingency reserve",
-      description: `Contingency reserve (${formatCurrency(budgetSummary.contingencyReserve, brief.currency)}) is below the 5% safety floor (${formatCurrency(brief.budget * 0.05, brief.currency)}).`,
+      description: `Contingency reserve (${formatCurrency(summary.contingencyReserve, brief.currency)}) is below the 5% safety floor (${formatCurrency(brief.budget * MIN_CONTINGENCY_RATIO, brief.currency)}).`,
       affectedIds: ["contingency"],
       requiredFix: `Allocate at least 5%–10% (${formatCurrency(Math.ceil(brief.budget * 0.07), brief.currency)}) to contingencyReserve while keeping total spend within ${formatCurrency(brief.budget, brief.currency)}.`,
       source: "deterministic",
     });
   }
 
-  if (budgetSummary.utilizationPct < 70) {
+  if (summary.utilizationPct < LOW_UTILIZATION_THRESHOLD_PCT) {
     issues.push({
       id: nextId(),
       severity: "minor",
       domain: "budget",
       title: "Significant unallocated budget",
-      description: `Only ${budgetSummary.utilizationPct}% of the available budget is allocated, leaving ${formatCurrency(budgetSummary.remainingBudget, brief.currency)} unplanned.`,
+      description: `Only ${summary.utilizationPct}% of the available budget is allocated, leaving ${formatCurrency(summary.remainingBudget, brief.currency)} unplanned.`,
       affectedIds: [],
-      requiredFix: `Allocate remaining funds meaningfully across guest experience, contingencies, or explicitly designate savings.`,
+      requiredFix:
+        "Allocate remaining funds meaningfully across guest experience, contingencies, or explicitly designate savings.",
       source: "deterministic",
     });
   }
 
-  // 2. Schedule validation: invalid bounds, overlaps, missing buffers
+  return issues;
+}
+
+function auditSchedule(
+  draft: EventPlanDraft,
+  brief: EventBriefInput,
+  nextId: () => string
+): AuditIssue[] {
+  const issues: AuditIssue[] = [];
   const briefStart = timeToMinutes(brief.startTime);
   const briefEnd = timeToMinutes(brief.endTime);
   const sorted = sortScheduleItems(draft.schedule);
@@ -116,24 +129,30 @@ export function runDeterministicAudit(
         title: `Invalid time range on "${item.title}"`,
         description: `Schedule item "${item.title}" has start=${item.startTime} and end=${item.endTime}, which is not a positive interval.`,
         affectedIds: [item.id],
-        requiredFix: `Set endTime strictly after startTime in valid HH:MM 24-hour format.`,
+        requiredFix:
+          "Set endTime strictly after startTime in valid HH:MM 24-hour format.",
         source: "deterministic",
       });
+      continue;
     }
 
-    if (item.category !== "setup" && item.category !== "teardown") {
-      if (start < briefStart - 30 || end > briefEnd + 30) {
-        issues.push({
-          id: nextId(),
-          severity: "major",
-          domain: "schedule",
-          title: `Session "${item.title}" outside event window`,
-          description: `"${item.title}" (${item.startTime}–${item.endTime}) falls outside the stated event window (${brief.startTime}–${brief.endTime}).`,
-          affectedIds: [item.id],
-          requiredFix: `Adjust "${item.title}" to fit within ${brief.startTime}–${brief.endTime} (setup/teardown may precede or follow).`,
-          source: "deterministic",
-        });
-      }
+    const isSupportBlock =
+      item.category === "setup" || item.category === "teardown";
+    if (
+      !isSupportBlock &&
+      (start < briefStart - SCHEDULE_WINDOW_BUFFER_MIN ||
+        end > briefEnd + SCHEDULE_WINDOW_BUFFER_MIN)
+    ) {
+      issues.push({
+        id: nextId(),
+        severity: "major",
+        domain: "schedule",
+        title: `Session "${item.title}" outside event window`,
+        description: `"${item.title}" (${item.startTime}–${item.endTime}) falls outside the stated event window (${brief.startTime}–${brief.endTime}).`,
+        affectedIds: [item.id],
+        requiredFix: `Adjust "${item.title}" to fit within ${brief.startTime}–${brief.endTime} (setup/teardown may precede or follow).`,
+        source: "deterministic",
+      });
     }
   }
 
@@ -148,16 +167,15 @@ export function runDeterministicAudit(
       const bStart = timeToMinutes(b.startTime);
       const bEnd = timeToMinutes(b.endTime);
       if (bStart < 0 || bEnd <= bStart) continue;
-
       if (bStart >= aEnd) break;
 
       const sameLocation =
         a.location.trim().toLowerCase() === b.location.trim().toLowerCase();
       const sameOwner =
         a.owner.trim().toLowerCase() === b.owner.trim().toLowerCase();
-      const involvesMain = a.category === "main" && b.category === "main";
+      const bothMain = a.category === "main" && b.category === "main";
 
-      if (sameLocation || sameOwner || involvesMain) {
+      if (sameLocation || sameOwner || bothMain) {
         issues.push({
           id: nextId(),
           severity: "critical",
@@ -175,23 +193,42 @@ export function runDeterministicAudit(
   const hasSetup = sorted.some((s) => s.category === "setup");
   const hasTeardown = sorted.some((s) => s.category === "teardown");
   if (!hasSetup || !hasTeardown) {
+    const missing = [
+      !hasSetup ? "a pre-event setup block" : null,
+      !hasTeardown ? "a post-event teardown/wrap-up block" : null,
+    ]
+      .filter(Boolean)
+      .join(" and ");
+    const required = [!hasSetup ? "setup" : null, !hasTeardown ? "teardown" : null]
+      .filter(Boolean)
+      .join(" and ");
+
     issues.push({
       id: nextId(),
       severity: "major",
       domain: "schedule",
       title: "Missing setup or teardown buffer block",
-      description: `The schedule lacks ${!hasSetup ? "a pre-event setup block" : ""}${!hasSetup && !hasTeardown ? " and " : ""}${!hasTeardown ? "a post-event teardown/wrap-up block" : ""}.`,
+      description: `The schedule lacks ${missing}.`,
       affectedIds: [],
-      requiredFix: `Add explicit ${!hasSetup ? "setup" : ""}${!hasSetup && !hasTeardown ? " and " : ""}${!hasTeardown ? "teardown" : ""} blocks to prevent day-of rush and venue overtime.`,
+      requiredFix: `Add explicit ${required} blocks to prevent day-of rush and venue overtime.`,
       source: "deterministic",
     });
   }
 
-  // 3. Checklist phase coverage & guest-scale sanity check
+  return issues;
+}
+
+function auditChecklist(
+  draft: EventPlanDraft,
+  brief: EventBriefInput,
+  nextId: () => string
+): AuditIssue[] {
+  const issues: AuditIssue[] = [];
   const phases = new Set(draft.checklist.map((c) => c.phase));
   const missingPhases = (["pre-event", "day-of", "post-event"] as const).filter(
     (p) => !phases.has(p)
   );
+
   if (missingPhases.length > 0) {
     issues.push({
       id: nextId(),
@@ -205,7 +242,7 @@ export function runDeterministicAudit(
     });
   }
 
-  if (brief.guestCount >= 100) {
+  if (brief.guestCount >= GUEST_CHECKIN_THRESHOLD) {
     const combinedText = [
       ...draft.checklist.map((c) => `${c.task} ${c.category}`),
       ...draft.budget.items.map((b) => `${b.item} ${b.category}`),
@@ -213,7 +250,11 @@ export function runDeterministicAudit(
       .join(" ")
       .toLowerCase();
 
-    if (!/(check-in|registration|badge|ticket|entry|security|crowd|usher|volunteer)/.test(combinedText)) {
+    if (
+      !/(check-in|registration|badge|ticket|entry|security|crowd|usher|volunteer)/.test(
+        combinedText
+      )
+    ) {
       issues.push({
         id: nextId(),
         severity: "major",
@@ -221,7 +262,8 @@ export function runDeterministicAudit(
         title: `Missing crowd/check-in logistics for ${brief.guestCount} guests`,
         description: `With ${brief.guestCount} guests, dedicated check-in, queue management, and crowd/safety coverage are essential to avoid bottlenecks.`,
         affectedIds: [],
-        requiredFix: `Add a guest check-in/registration and crowd coordination task (and staffing/signage line item if applicable).`,
+        requiredFix:
+          "Add a guest check-in/registration and crowd coordination task (and staffing/signage line item if applicable).",
         source: "deterministic",
       });
     }
@@ -230,6 +272,22 @@ export function runDeterministicAudit(
   return issues;
 }
 
+/** Runs deterministic budget, schedule, and checklist checks against an event draft. */
+export function runDeterministicAudit(
+  draft: EventPlanDraft,
+  brief: EventBriefInput
+): AuditIssue[] {
+  let issueIndex = 1;
+  const nextId = () => `det-${issueIndex++}`;
+
+  return [
+    ...auditBudget(draft, brief, nextId),
+    ...auditSchedule(draft, brief, nextId),
+    ...auditChecklist(draft, brief, nextId),
+  ];
+}
+
+/** Combines deterministic findings with AI critique; blocking deterministic issues always override optimistic AI approvals. */
 export function mergeReviews(
   aiReview: DevilsAdvocateReview,
   deterministicIssues: AuditIssue[]
@@ -256,7 +314,9 @@ export function mergeReviews(
 
   return {
     verdict: hasBlocking ? "needs_revision" : "approved",
-    confidenceScore: hasBlocking ? Math.min(adjustedScore, 74) : Math.max(adjustedScore, 80),
+    confidenceScore: hasBlocking
+      ? Math.min(adjustedScore, 74)
+      : Math.max(adjustedScore, 80),
     summary:
       hasBlocking && aiReview.verdict === "approved"
         ? `Deterministic audit flagged ${deterministicIssues.length} blocking issue(s) requiring Workhorse fixes before sign-off.`
